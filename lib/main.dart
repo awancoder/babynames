@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'config/material3_colors.dart';
-import 'models/app_theme.dart';
 import 'providers/favorites_provider.dart';
 import 'providers/language_provider.dart';
 import 'providers/theme_provider.dart';
@@ -59,14 +58,11 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        _themeProvider,
-        _languageProvider,
-      ]),
+      listenable: Listenable.merge([_themeProvider, _languageProvider]),
       builder: (context, child) {
-        final currentTheme = _themeProvider.themeType == AppThemeType.blue
-            ? Material3ThemeBuilder.buildBlueTheme()
-            : Material3ThemeBuilder.buildPinkTheme();
+        final currentTheme = Material3ThemeBuilder.forType(
+          _themeProvider.themeType,
+        );
         final currentLanguage = _languageProvider.language;
 
         return MaterialApp(
@@ -106,23 +102,23 @@ class _MainScreenState extends State<MainScreen> {
               },
               destinations: [
                 NavigationDestination(
-                  selectedIcon: const Icon(Icons.home),
                   icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home_rounded),
                   label: _getNavLabel('home', currentLanguage),
                 ),
                 NavigationDestination(
-                  selectedIcon: const Icon(Icons.favorite),
-                  icon: const Icon(Icons.favorite),
+                  icon: const Icon(Icons.swipe_outlined),
+                  selectedIcon: const Icon(Icons.swipe_rounded),
                   label: _getNavLabel('swipe', currentLanguage),
                 ),
                 NavigationDestination(
-                  selectedIcon: const Icon(Icons.favorite),
-                  icon: const Icon(Icons.favorite_border),
+                  icon: const Icon(Icons.star_border_rounded),
+                  selectedIcon: const Icon(Icons.star_rounded),
                   label: _getNavLabel('favorite', currentLanguage),
                 ),
                 NavigationDestination(
-                  selectedIcon: const Icon(Icons.settings),
                   icon: const Icon(Icons.settings_outlined),
+                  selectedIcon: const Icon(Icons.settings_rounded),
                   label: _getNavLabel('settings', currentLanguage),
                 ),
               ],

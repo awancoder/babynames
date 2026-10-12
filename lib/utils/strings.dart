@@ -13,8 +13,8 @@ class Strings {
 
   static String getSearchHint(AppLanguage language) {
     return language == AppLanguage.id
-        ? '🔍 Cari nama atau arti...'
-        : '🔍 Search name or meaning...';
+        ? 'Cari nama atau arti...'
+        : 'Search name or meaning...';
   }
 
   static String getFilterAll(AppLanguage language) {
@@ -36,7 +36,9 @@ class Strings {
   }
 
   static String getTryOtherKeyword(AppLanguage language) {
-    return language == AppLanguage.id ? 'Coba kata kunci lain' : 'Try other keyword';
+    return language == AppLanguage.id
+        ? 'Coba kata kunci lain'
+        : 'Try other keyword';
   }
 
   static String getHomeTab(AppLanguage language) {
@@ -60,9 +62,7 @@ class Strings {
   }
 
   static String getAddToFavorite(AppLanguage language) {
-    return language == AppLanguage.id
-        ? 'Tambah ke Favorit'
-        : 'Add to Favorite';
+    return language == AppLanguage.id ? 'Tambah ke Favorit' : 'Add to Favorite';
   }
 
   static String getRemoveFromFavorite(AppLanguage language) {
@@ -109,6 +109,37 @@ class Strings {
         : '❤️ Click heart to save';
   }
 
+  // Swipe strings
+  static String getSwipeTitle(AppLanguage language) {
+    return language == AppLanguage.id ? 'Swipe Nama' : 'Swipe Names';
+  }
+
+  static String getSwipeAllDoneTitle(AppLanguage language) {
+    return language == AppLanguage.id ? 'Selesai!' : 'All Done!';
+  }
+
+  static String getSwipeAllDoneSubtitle(AppLanguage language) {
+    return language == AppLanguage.id
+        ? 'Anda sudah melihat semua nama'
+        : 'You have seen all names';
+  }
+
+  static String getSwipeSkipLabel(AppLanguage language) {
+    return language == AppLanguage.id ? 'Lewati' : 'Skip';
+  }
+
+  static String getSwipeLoveLabel(AppLanguage language) {
+    return language == AppLanguage.id ? 'Suka' : 'Love';
+  }
+
+  static String getUndoLabel(AppLanguage language) {
+    return language == AppLanguage.id ? 'Batalkan' : 'Undo';
+  }
+
+  static String getViewDetailButton(AppLanguage language) {
+    return language == AppLanguage.id ? 'Lihat Detail' : 'View Details';
+  }
+
   // Settings strings
   static String getSettingsTitle(AppLanguage language) {
     return language == AppLanguage.id ? 'Pengaturan' : 'Settings';
@@ -128,6 +159,10 @@ class Strings {
 
   static String getPinkTheme(AppLanguage language) {
     return language == AppLanguage.id ? 'Pink' : 'Pink';
+  }
+
+  static String getYellowTheme(AppLanguage language) {
+    return language == AppLanguage.id ? 'Kuning (Yellow)' : 'Yellow';
   }
 
   static String getIndonesian(AppLanguage language) {

@@ -26,7 +26,8 @@ class _DebugScreenState extends State<DebugScreen> {
       final femaleCount = names.where((n) => n.gender == 'female').length;
 
       setState(() {
-        _debugInfo = '''
+        _debugInfo =
+            '''
 📊 DATABASE INFO
 ━━━━━━━━━━━━━━━━━━━━━━━━
 Total Names: ${names.length}
@@ -49,64 +50,64 @@ ${names.take(3).map((n) => '• ${n.name} (${n.gender})\n  ${n.meaning}').join('
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('🔧 Debug Screen'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey[300]!),
-              ),
-              child: Text(
-                _debugInfo,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                  height: 1.6,
+      appBar: AppBar(title: const Text('🔧 Debug Screen')),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.grey[100],
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey[300]!),
+                ),
+                child: Text(
+                  _debugInfo,
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    height: 1.6,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _loadDebugInfo,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Refresh Data'),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: _loadDebugInfo,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Refresh Data'),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                icon: const Icon(Icons.close),
-                label: const Text('Close'),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  icon: const Icon(Icons.close),
+                  label: const Text('Close'),
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.blue[50],
-                borderRadius: BorderRadius.circular(8),
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.blue[50],
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  '💡 Tips: Gunakan adb command untuk pull database:\n'
+                  'adb shell run-as com.example.babynames cat databases/baby_names.db > baby_names.db',
+                  style: TextStyle(fontSize: 11),
+                ),
               ),
-              child: const Text(
-                '💡 Tips: Gunakan adb command untuk pull database:\n'
-                'adb shell run-as com.example.babynames cat databases/baby_names.db > baby_names.db',
-                style: TextStyle(fontSize: 11),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

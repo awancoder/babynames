@@ -5,6 +5,7 @@ import '../providers/favorites_provider.dart';
 import '../providers/language_provider.dart';
 import '../providers/theme_provider.dart';
 import '../utils/strings.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/name_card.dart';
 import '../database/baby_names_repository.dart';
 import 'detail_screen.dart';
@@ -51,9 +52,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         _isLoading = false;
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading names: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error loading names: $e')));
       }
     }
   }
@@ -76,9 +77,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           elevation: 0,
         ),
         body: Center(
-          child: CircularProgressIndicator(
-            color: colorScheme.primary,
-          ),
+          child: CircularProgressIndicator(color: colorScheme.primary),
         ),
       );
     }
@@ -90,95 +89,67 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         title: Text(Strings.getFavoritesTitle(currentLanguage)),
         elevation: 0,
       ),
-      body: favoriteNames.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: colorScheme.primaryContainer,
-                    ),
-                    child: Center(
-                      child: Text(
-                        '💝',
-                        style: TextStyle(fontSize: 48),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    Strings.getNoFavorites(currentLanguage),
-                    style: Material3TextStyles.titleMedium(colorScheme).copyWith(
-                      color: colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    Strings.getAddFavoriteHint(currentLanguage),
-                    textAlign: TextAlign.center,
-                    style: Material3TextStyles.bodySmall(colorScheme).copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Container(
+      body: SafeArea(
+        child: favoriteNames.isEmpty
+            ? Center(
+                child: EmptyState(
+                  emoji: '💝',
+                  title: Strings.getNoFavorites(currentLanguage),
+                  subtitle: Strings.getAddFavoriteHint(currentLanguage),
+                  extra: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
+                      horizontal: 16,
+                      vertical: 8,
                     ),
                     decoration: BoxDecoration(
                       color: colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       Strings.getClickHeartHint(currentLanguage),
-                      style: Material3TextStyles.labelSmall(colorScheme).copyWith(
-                        color: colorScheme.onPrimaryContainer,
-                        fontStyle: FontStyle.italic,
-                      ),
+                      style: Material3TextStyles.labelSmall(colorScheme)
+                          .copyWith(
+                            color: colorScheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
                     ),
                   ),
-                ],
-              ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: favoriteNames.length,
-              itemBuilder: (context, index) {
-                final name = favoriteNames[index];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  child: NameCard(
-                    babyName: name,
-                    isFavorite: true,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => DetailScreen(
-                            babyName: name,
-                            favoritesProvider: widget.favoritesProvider,
-                            languageProvider: widget.languageProvider,
+                ),
+              )
+            : ListView.builder(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
+                itemCount: favoriteNames.length,
+                itemBuilder: (context, index) {
+                  final name = favoriteNames[index];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: NameCard(
+                      babyName: name,
+                      isFavorite: true,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => DetailScreen(
+                              babyName: name,
+                              favoritesProvider: widget.favoritesProvider,
+                              languageProvider: widget.languageProvider,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                    onFavoriteTap: () {
-                      _showRemoveFavoriteConfirmation(context, name);
-                    },
-                    languageProvider: widget.languageProvider,
-                  ),
-                );
-              },
-            ),
+                        );
+                      },
+                      onFavoriteTap: () {
+                        _showRemoveFavoriteConfirmation(context, name);
+                      },
+                      languageProvider: widget.languageProvider,
+                    ),
+                  );
+                },
+              ),
+      ),
     );
   }
 
@@ -201,9 +172,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(
-              currentLanguage == AppLanguage.id ? 'Batal' : 'Cancel',
-            ),
+            child: Text(currentLanguage == AppLanguage.id ? 'Batal' : 'Cancel'),
           ),
           FilledButton(
             onPressed: () {
@@ -211,9 +180,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               setState(() {});
               Navigator.pop(context);
             },
-            child: Text(
-              currentLanguage == AppLanguage.id ? 'Hapus' : 'Delete',
-            ),
+            child: Text(currentLanguage == AppLanguage.id ? 'Hapus' : 'Delete'),
           ),
         ],
       ),

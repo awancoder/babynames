@@ -7,9 +7,11 @@ class ThemeProvider extends ChangeNotifier {
   AppThemeType get themeType => _themeType;
 
   AppThemeData get currentTheme {
-    return _themeType == AppThemeType.blue
-        ? AppThemeData.blue()
-        : AppThemeData.pink();
+    return switch (_themeType) {
+      AppThemeType.blue => AppThemeData.blue(),
+      AppThemeType.pink => AppThemeData.pink(),
+      AppThemeType.yellow => AppThemeData.yellow(),
+    };
   }
 
   void setTheme(AppThemeType themeType) {
@@ -18,8 +20,8 @@ class ThemeProvider extends ChangeNotifier {
   }
 
   void toggleTheme() {
-    _themeType =
-        _themeType == AppThemeType.blue ? AppThemeType.pink : AppThemeType.blue;
+    const types = AppThemeType.values;
+    _themeType = types[(_themeType.index + 1) % types.length];
     notifyListeners();
   }
 }

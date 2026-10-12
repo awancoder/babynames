@@ -29,4 +29,10 @@ abstract class BabyNameDao {
 
   @Query('SELECT COUNT(*) FROM baby_names')
   Future<int?> getCount();
+
+  @Query('SELECT * FROM baby_names WHERE is_favorite = 1')
+  Future<List<BabyNameEntity>> getFavoriteBabyNames();
+
+  @Query('UPDATE baby_names SET is_favorite = :isFavorite WHERE id = :id')
+  Future<void> setFavorite(String id, bool isFavorite);
 }

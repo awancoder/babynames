@@ -58,11 +58,7 @@ class _$BabyNamesDatabaseBuilder implements $BabyNamesDatabaseBuilderContract {
         ? await sqfliteDatabaseFactory.getDatabasePath(name!)
         : ':memory:';
     final database = _$BabyNamesDatabase();
-    database.database = await database.open(
-      path,
-      _migrations,
-      _callback,
-    );
+    database.database = await database.open(path, _migrations, _callback);
     return database;
   }
 }
@@ -80,7 +76,7 @@ class _$BabyNamesDatabase extends BabyNamesDatabase {
     Callback? callback,
   ]) async {
     final databaseOptions = sqflite.OpenDatabaseOptions(
-      version: 10,
+      version: 13,
       onConfigure: (database) async {
         await database.execute('PRAGMA foreign_keys = ON');
         await callback?.onConfigure?.call(database);
@@ -90,15 +86,21 @@ class _$BabyNamesDatabase extends BabyNamesDatabase {
       },
       onUpgrade: (database, startVersion, endVersion) async {
         await MigrationAdapter.runMigrations(
-            database, startVersion, endVersion, migrations);
+          database,
+          startVersion,
+          endVersion,
+          migrations,
+        );
 
         await callback?.onUpgrade?.call(database, startVersion, endVersion);
       },
       onCreate: (database, version) async {
         await database.execute(
-            'CREATE TABLE IF NOT EXISTS `baby_names` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `meaning` TEXT NOT NULL, `meaning_en` TEXT NOT NULL, `origin` TEXT NOT NULL, `origin_en` TEXT NOT NULL, `gender` TEXT NOT NULL, PRIMARY KEY (`id`))');
+          'CREATE TABLE IF NOT EXISTS `baby_names` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `meaning` TEXT NOT NULL, `meaning_en` TEXT NOT NULL, `origin` TEXT NOT NULL, `origin_en` TEXT NOT NULL, `gender` TEXT NOT NULL, `is_favorite` INTEGER NOT NULL, PRIMARY KEY (`id`))',
+        );
         await database.execute(
-            'CREATE UNIQUE INDEX `index_baby_names_name_gender_origin` ON `baby_names` (`name`, `gender`, `origin`)');
+          'CREATE UNIQUE INDEX `index_baby_names_name_gender` ON `baby_names` (`name`, `gender`)',
+        );
 
         await callback?.onCreate?.call(database, version);
       },
@@ -113,48 +115,52 @@ class _$BabyNamesDatabase extends BabyNamesDatabase {
 }
 
 class _$BabyNameDao extends BabyNameDao {
-  _$BabyNameDao(
-    this.database,
-    this.changeListener,
-  )   : _queryAdapter = QueryAdapter(database),
-        _babyNameEntityInsertionAdapter = InsertionAdapter(
-            database,
-            'baby_names',
-            (BabyNameEntity item) => <String, Object?>{
-                  'id': item.id,
-                  'name': item.name,
-                  'meaning': item.meaning,
-                  'meaning_en': item.meaning_en,
-                  'origin': item.origin,
-                  'origin_en': item.origin_en,
-                  'gender': item.gender
-                }),
-        _babyNameEntityUpdateAdapter = UpdateAdapter(
-            database,
-            'baby_names',
-            ['id'],
-            (BabyNameEntity item) => <String, Object?>{
-                  'id': item.id,
-                  'name': item.name,
-                  'meaning': item.meaning,
-                  'meaning_en': item.meaning_en,
-                  'origin': item.origin,
-                  'origin_en': item.origin_en,
-                  'gender': item.gender
-                }),
-        _babyNameEntityDeletionAdapter = DeletionAdapter(
-            database,
-            'baby_names',
-            ['id'],
-            (BabyNameEntity item) => <String, Object?>{
-                  'id': item.id,
-                  'name': item.name,
-                  'meaning': item.meaning,
-                  'meaning_en': item.meaning_en,
-                  'origin': item.origin,
-                  'origin_en': item.origin_en,
-                  'gender': item.gender
-                });
+  _$BabyNameDao(this.database, this.changeListener)
+    : _queryAdapter = QueryAdapter(database),
+      _babyNameEntityInsertionAdapter = InsertionAdapter(
+        database,
+        'baby_names',
+        (BabyNameEntity item) => <String, Object?>{
+          'id': item.id,
+          'name': item.name,
+          'meaning': item.meaning,
+          'meaning_en': item.meaning_en,
+          'origin': item.origin,
+          'origin_en': item.origin_en,
+          'gender': item.gender,
+          'is_favorite': item.isFavorite ? 1 : 0,
+        },
+      ),
+      _babyNameEntityUpdateAdapter = UpdateAdapter(
+        database,
+        'baby_names',
+        ['id'],
+        (BabyNameEntity item) => <String, Object?>{
+          'id': item.id,
+          'name': item.name,
+          'meaning': item.meaning,
+          'meaning_en': item.meaning_en,
+          'origin': item.origin,
+          'origin_en': item.origin_en,
+          'gender': item.gender,
+          'is_favorite': item.isFavorite ? 1 : 0,
+        },
+      ),
+      _babyNameEntityDeletionAdapter = DeletionAdapter(
+        database,
+        'baby_names',
+        ['id'],
+        (BabyNameEntity item) => <String, Object?>{
+          'id': item.id,
+          'name': item.name,
+          'meaning': item.meaning,
+          'meaning_en': item.meaning_en,
+          'origin': item.origin,
+          'origin_en': item.origin_en,
+          'gender': item.gender,
+          'is_favorite': item.isFavorite ? 1 : 0,
+        },
+      );
 
   final sqflite.DatabaseExecutor database;
 
@@ -170,44 +176,55 @@ class _$BabyNameDao extends BabyNameDao {
 
   @override
   Future<List<BabyNameEntity>> getAllBabyNames() async {
-    return _queryAdapter.queryList('SELECT * FROM baby_names ORDER BY name ASC',
-        mapper: (Map<String, Object?> row) => BabyNameEntity(
-            id: row['id'] as String,
-            name: row['name'] as String,
-            meaning: row['meaning'] as String,
-            meaning_en: row['meaning_en'] as String,
-            origin: row['origin'] as String,
-            origin_en: row['origin_en'] as String,
-            gender: row['gender'] as String));
+    return _queryAdapter.queryList(
+      'SELECT * FROM baby_names ORDER BY name ASC',
+      mapper: (Map<String, Object?> row) => BabyNameEntity(
+        id: row['id'] as String,
+        name: row['name'] as String,
+        meaning: row['meaning'] as String,
+        meaning_en: row['meaning_en'] as String,
+        origin: row['origin'] as String,
+        origin_en: row['origin_en'] as String,
+        gender: row['gender'] as String,
+        isFavorite: (row['is_favorite'] as int) != 0,
+      ),
+    );
   }
 
   @override
   Future<BabyNameEntity?> getBabyNameById(String id) async {
-    return _queryAdapter.query('SELECT * FROM baby_names WHERE id = ?1',
-        mapper: (Map<String, Object?> row) => BabyNameEntity(
-            id: row['id'] as String,
-            name: row['name'] as String,
-            meaning: row['meaning'] as String,
-            meaning_en: row['meaning_en'] as String,
-            origin: row['origin'] as String,
-            origin_en: row['origin_en'] as String,
-            gender: row['gender'] as String),
-        arguments: [id]);
+    return _queryAdapter.query(
+      'SELECT * FROM baby_names WHERE id = ?1',
+      mapper: (Map<String, Object?> row) => BabyNameEntity(
+        id: row['id'] as String,
+        name: row['name'] as String,
+        meaning: row['meaning'] as String,
+        meaning_en: row['meaning_en'] as String,
+        origin: row['origin'] as String,
+        origin_en: row['origin_en'] as String,
+        gender: row['gender'] as String,
+        isFavorite: (row['is_favorite'] as int) != 0,
+      ),
+      arguments: [id],
+    );
   }
 
   @override
   Future<List<BabyNameEntity>> getBabyNamesByGender(String gender) async {
     return _queryAdapter.queryList(
-        'SELECT * FROM baby_names WHERE gender = ?1 ORDER BY name ASC',
-        mapper: (Map<String, Object?> row) => BabyNameEntity(
-            id: row['id'] as String,
-            name: row['name'] as String,
-            meaning: row['meaning'] as String,
-            meaning_en: row['meaning_en'] as String,
-            origin: row['origin'] as String,
-            origin_en: row['origin_en'] as String,
-            gender: row['gender'] as String),
-        arguments: [gender]);
+      'SELECT * FROM baby_names WHERE gender = ?1 ORDER BY name ASC',
+      mapper: (Map<String, Object?> row) => BabyNameEntity(
+        id: row['id'] as String,
+        name: row['name'] as String,
+        meaning: row['meaning'] as String,
+        meaning_en: row['meaning_en'] as String,
+        origin: row['origin'] as String,
+        origin_en: row['origin_en'] as String,
+        gender: row['gender'] as String,
+        isFavorite: (row['is_favorite'] as int) != 0,
+      ),
+      arguments: [gender],
+    );
   }
 
   @override
@@ -217,26 +234,59 @@ class _$BabyNameDao extends BabyNameDao {
 
   @override
   Future<int?> getCount() async {
-    return _queryAdapter.query('SELECT COUNT(*) FROM baby_names',
-        mapper: (Map<String, Object?> row) => row.values.first as int);
+    return _queryAdapter.query(
+      'SELECT COUNT(*) FROM baby_names',
+      mapper: (Map<String, Object?> row) => row.values.first as int,
+    );
+  }
+
+  @override
+  Future<List<BabyNameEntity>> getFavoriteBabyNames() async {
+    return _queryAdapter.queryList(
+      'SELECT * FROM baby_names WHERE is_favorite = 1',
+      mapper: (Map<String, Object?> row) => BabyNameEntity(
+        id: row['id'] as String,
+        name: row['name'] as String,
+        meaning: row['meaning'] as String,
+        meaning_en: row['meaning_en'] as String,
+        origin: row['origin'] as String,
+        origin_en: row['origin_en'] as String,
+        gender: row['gender'] as String,
+        isFavorite: (row['is_favorite'] as int) != 0,
+      ),
+    );
+  }
+
+  @override
+  Future<void> setFavorite(String id, bool isFavorite) async {
+    await _queryAdapter.queryNoReturn(
+      'UPDATE baby_names SET is_favorite = ?2 WHERE id = ?1',
+      arguments: [id, isFavorite ? 1 : 0],
+    );
   }
 
   @override
   Future<void> insertBabyName(BabyNameEntity babyName) async {
     await _babyNameEntityInsertionAdapter.insert(
-        babyName, OnConflictStrategy.abort);
+      babyName,
+      OnConflictStrategy.abort,
+    );
   }
 
   @override
   Future<void> insertBabyNames(List<BabyNameEntity> babyNames) async {
     await _babyNameEntityInsertionAdapter.insertList(
-        babyNames, OnConflictStrategy.ignore);
+      babyNames,
+      OnConflictStrategy.ignore,
+    );
   }
 
   @override
   Future<void> updateBabyName(BabyNameEntity babyName) async {
     await _babyNameEntityUpdateAdapter.update(
-        babyName, OnConflictStrategy.abort);
+      babyName,
+      OnConflictStrategy.abort,
+    );
   }
 
   @override

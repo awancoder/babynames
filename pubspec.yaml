@@ -39,6 +39,7 @@ dependencies:
   floor: ^1.5.0
   sqflite: ^2.3.0
   path: ^1.8.3
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
@@ -50,6 +51,9 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+
+  # App icon generator (config: flutter_launcher_icons below)
+  flutter_launcher_icons: ^0.14.4
 
   # Code generation for Floor
   build_runner: ^2.4.0
@@ -95,3 +99,25 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_launcher_icons:
+  image_path: "assets/icon.png"
+  android: true
+  ios: true
+  web:
+    generate: true
+    image_path: "assets/icon.png"
+    background_color: "#FCF4DD"
+    theme_color: "#FCF4DD"
+  macos:
+    generate: true
+    image_path: "assets/icon.png"
+  # Adaptive icon Android: latar krem yang sama dengan gambar, sehingga masker
+  # bulat/squircle tidak memotong ilustrasi.
+  adaptive_icon_background: "#FCF4DD"
+  adaptive_icon_foreground: "assets/icon.png"
+  adaptive_icon_foreground_inset: 16
+
+dependency_overrides:
+  # flutter_launcher_icons: image 4.11 tidak cocok dengan archive 4.2
+  image: 4.5.4

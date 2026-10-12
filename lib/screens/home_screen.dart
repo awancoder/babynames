@@ -5,6 +5,8 @@ import '../providers/favorites_provider.dart';
 import '../providers/language_provider.dart';
 import '../providers/theme_provider.dart';
 import '../utils/strings.dart';
+import '../widgets/decorative_blobs.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/name_card.dart';
 import '../database/baby_names_repository.dart';
 import 'detail_screen.dart';
@@ -33,7 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<BabyName> _allBabyNames = [];
   List<BabyName> _displayedNames = [];
   bool _isLoading = true;
-  int _itemsPerPage = 15;
+  final int _itemsPerPage = 15;
   int _currentPage = 0;
 
   @override
@@ -98,9 +100,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return _allBabyNames.where((name) {
       final matchesSearch =
           name.name.toLowerCase().contains(query) ||
-              name.meaning.toLowerCase().contains(query);
+          name.meaning.toLowerCase().contains(query);
       final matchesGender =
-_selectedGender == 'all' || name.gender == _selectedGender;
+          _selectedGender == 'all' || name.gender == _selectedGender;
       return matchesSearch && matchesGender;
     }).toList();
   }
@@ -121,245 +123,212 @@ _selectedGender == 'all' || name.gender == _selectedGender;
     if (_isLoading) {
       return Scaffold(
         body: Center(
-          child: CircularProgressIndicator(
-            color: colorScheme.primary,
-          ),
+          child: CircularProgressIndicator(color: colorScheme.primary),
         ),
       );
     }
 
-    final filteredNames = _getFilteredNames();
-
     return Scaffold(
-      body: CustomScrollView(
-        controller: _scrollController,
-        slivers: [
-          // Modern Header with Gradient
-          SliverAppBar(
-            expandedHeight: 200,
-            pinned: true,
-            backgroundColor: colorScheme.primary,
-            elevation: 0,
-            flexibleSpace: FlexibleSpaceBar(
-              background: Stack(
-                children: [
-                  // Gradient Background
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          colorScheme.primary,
-                          colorScheme.primary.withValues(alpha: 0.85),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Decorative Circles
-                  Positioned(
-                    top: -30,
-                    right: -20,
-                    child: Container(
-                      width: 150,
-                      height: 150,
+      body: SafeArea(
+        top: false,
+        child: CustomScrollView(
+          controller: _scrollController,
+          slivers: [
+            // Playful hero header
+            SliverAppBar(
+              expandedHeight: 220,
+              pinned: true,
+              backgroundColor: colorScheme.primary,
+              elevation: 0,
+              flexibleSpace: FlexibleSpaceBar(
+                background: Stack(
+                  children: [
+                    Container(
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: colorScheme.onPrimary.withValues(alpha: 0.08),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 20,
-                    left: -40,
-                    child: Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: colorScheme.onPrimary.withValues(alpha: 0.06),
-                      ),
-                    ),
-                  ),
-                  // Main Content
-                  Padding(
-                    padding: const EdgeInsets.only(left: 24, right: 24, top: 20, bottom: 12),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Greeting with emoji
-                        Text(
-                          '👋 ${currentLanguage == AppLanguage.id ? 'Selamat Datang' : 'Welcome'}',
-                          style: Material3TextStyles.labelLarge(colorScheme).copyWith(
-                            color: colorScheme.onPrimary.withValues(alpha: 0.9),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            colorScheme.primary,
+                            colorScheme.tertiary.withValues(alpha: 0.85),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        // Main Title
-                        Row(
+                      ),
+                    ),
+                    DecorativeBlobs(
+                      primary: colorScheme.onPrimary,
+                      secondary: colorScheme.onPrimary,
+                    ),
+                    SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: 24,
+                          right: 24,
+                          top: 20,
+                          bottom: 12,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '👶',
-                              style: const TextStyle(fontSize: 40),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    Strings.getAppTitle(currentLanguage),
-                                    style: Material3TextStyles.displayMedium(colorScheme).copyWith(
-                                      color: colorScheme.onPrimary,
-                                      fontWeight: FontWeight.bold,
-                                      height: 1.2,
+                              '👋 ${currentLanguage == AppLanguage.id ? 'Selamat Datang' : 'Welcome'}',
+                              style: Material3TextStyles.labelLarge(colorScheme)
+                                  .copyWith(
+                                    color: colorScheme.onPrimary.withValues(
+                                      alpha: 0.9,
                                     ),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                ],
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                const Text(
+                                  '👶',
+                                  style: TextStyle(fontSize: 46),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    Strings.getAppTitle(currentLanguage),
+                                    style:
+                                        Material3TextStyles.displayMedium(
+                                          colorScheme,
+                                        ).copyWith(
+                                          color: colorScheme.onPrimary,
+                                          fontWeight: FontWeight.w900,
+                                          height: 1.1,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 7,
                               ),
+                              decoration: BoxDecoration(
+                                color: colorScheme.onPrimary.withValues(
+                                  alpha: 0.18,
+                                ),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                '✨ ${Strings.getSubtitle(currentLanguage)}',
+                                style:
+                                    Material3TextStyles.bodySmall(
+                                      colorScheme,
+                                    ).copyWith(
+                                      color: colorScheme.onPrimary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              '📊 ${currentLanguage == AppLanguage.id ? 'Total Nama' : 'Total Names'}: ${_allBabyNames.length}',
+                              style: Material3TextStyles.bodySmall(colorScheme)
+                                  .copyWith(
+                                    color: colorScheme.onPrimary.withValues(
+                                      alpha: 0.9,
+                                    ),
+                                    fontWeight: FontWeight.w600,
+                                  ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        // Subtitle dengan styling lebih menarik
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colorScheme.onPrimary.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            '✨ ${Strings.getSubtitle(currentLanguage)}',
-                            style: Material3TextStyles.bodySmall(colorScheme).copyWith(
-                              color: colorScheme.onPrimary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        // Total Names Counter
-                        Text(
-                          '📊 ${currentLanguage == AppLanguage.id ? 'Total Nama' : 'Total Names'}: ${_allBabyNames.length}',
-                          style: Material3TextStyles.bodySmall(colorScheme).copyWith(
-                            color: colorScheme.onPrimary.withValues(alpha: 0.9),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Search and Filter Section
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
-              child: Column(
-                children: [
-                  // Search TextField using Material 3 input
-                  TextField(
-                    controller: _searchController,
-                    onChanged: (value) {
-                      _resetPagination();
-                    },
-                    decoration: InputDecoration(
-                      hintText: 'Cari nama atau arti...',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: _searchController.text.isNotEmpty
-                          ? GestureDetector(
-                              onTap: () {
-                                _searchController.clear();
-                                _resetPagination();
-                              },
-                              child: const Icon(Icons.close),
-                            )
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Gender Filter Chips (Material 3 style)
-                  Row(
-                    children: [
-                      _buildFilterChip(
-                        context: context,
-                        label: Strings.getFilterAll(currentLanguage),
-                        value: 'all',
-                      ),
-                      const SizedBox(width: 12),
-                      _buildFilterChip(
-                        context: context,
-                        label: Strings.getFilterMale(currentLanguage),
-                        value: 'boy',
-                      ),
-                      const SizedBox(width: 12),
-                      _buildFilterChip(
-                        context: context,
-                        label: Strings.getFilterFemale(currentLanguage),
-                        value: 'girl',
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Names List
-          if (_displayedNames.isEmpty && !_isLoading)
-            SliverFillRemaining(
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '🔎',
-                      style: TextStyle(fontSize: 60),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      Strings.getNotFound(currentLanguage),
-                      style: Material3TextStyles.titleMedium(colorScheme).copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      Strings.getTryOtherKeyword(currentLanguage),
-                      style: Material3TextStyles.bodySmall(colorScheme).copyWith(
-                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
               ),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final name = _displayedNames[index];
-                    final isFavorite =
-                        widget.favoritesProvider.isFavorite(name.id);
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 0,
-                        vertical: 4,
+            ),
+
+            // Search and filter section
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 16,
+                ),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: _searchController,
+                      onChanged: (value) {
+                        _resetPagination();
+                      },
+                      decoration: InputDecoration(
+                        hintText: Strings.getSearchHint(currentLanguage),
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: _searchController.text.isNotEmpty
+                            ? GestureDetector(
+                                onTap: () {
+                                  _searchController.clear();
+                                  _resetPagination();
+                                },
+                                child: const Icon(Icons.close_rounded),
+                              )
+                            : null,
                       ),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        _buildFilterChip(
+                          context: context,
+                          label: Strings.getFilterAll(currentLanguage),
+                          value: 'all',
+                        ),
+                        const SizedBox(width: 10),
+                        _buildFilterChip(
+                          context: context,
+                          label: Strings.getFilterMale(currentLanguage),
+                          value: 'boy',
+                        ),
+                        const SizedBox(width: 10),
+                        _buildFilterChip(
+                          context: context,
+                          label: Strings.getFilterFemale(currentLanguage),
+                          value: 'girl',
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Names list
+            if (_displayedNames.isEmpty && !_isLoading)
+              SliverFillRemaining(
+                child: Center(
+                  child: EmptyState(
+                    emoji: '🔎',
+                    title: Strings.getNotFound(currentLanguage),
+                    subtitle: Strings.getTryOtherKeyword(currentLanguage),
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final name = _displayedNames[index];
+                    final isFavorite = widget.favoritesProvider.isFavorite(
+                      name.id,
+                    );
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
                       child: NameCard(
                         babyName: name,
                         isFavorite: isFavorite,
@@ -369,10 +338,8 @@ _selectedGender == 'all' || name.gender == _selectedGender;
                             MaterialPageRoute(
                               builder: (context) => DetailScreen(
                                 babyName: name,
-                                favoritesProvider:
-                                    widget.favoritesProvider,
-                                languageProvider:
-                                    widget.languageProvider,
+                                favoritesProvider: widget.favoritesProvider,
+                                languageProvider: widget.languageProvider,
                               ),
                             ),
                           );
@@ -388,13 +355,11 @@ _selectedGender == 'all' || name.gender == _selectedGender;
                         languageProvider: widget.languageProvider,
                       ),
                     );
-                  },
-                  childCount: _displayedNames.length,
+                  }, childCount: _displayedNames.length),
                 ),
               ),
-            ),
-
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -416,26 +381,20 @@ _selectedGender == 'all' || name.gender == _selectedGender;
           });
           _resetPagination();
         },
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(999),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(
             color: isSelected
                 ? colorScheme.primary
                 : colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected
-                  ? colorScheme.primary
-                  : colorScheme.outlineVariant,
-              width: isSelected ? 2 : 1.5,
-            ),
+            borderRadius: BorderRadius.circular(999),
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: colorScheme.primary.withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
+                      color: colorScheme.primary.withValues(alpha: 0.35),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
                     ),
                   ]
                 : [],
@@ -446,8 +405,7 @@ _selectedGender == 'all' || name.gender == _selectedGender;
               color: isSelected
                   ? colorScheme.onPrimary
                   : colorScheme.onSurfaceVariant,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-              fontSize: isSelected ? 14 : 13,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ),
@@ -474,9 +432,7 @@ _selectedGender == 'all' || name.gender == _selectedGender;
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(
-              currentLanguage == AppLanguage.id ? 'Batal' : 'Cancel',
-            ),
+            child: Text(currentLanguage == AppLanguage.id ? 'Batal' : 'Cancel'),
           ),
           FilledButton(
             onPressed: () {
@@ -484,9 +440,7 @@ _selectedGender == 'all' || name.gender == _selectedGender;
               setState(() {});
               Navigator.pop(context);
             },
-            child: Text(
-              currentLanguage == AppLanguage.id ? 'Hapus' : 'Delete',
-            ),
+            child: Text(currentLanguage == AppLanguage.id ? 'Hapus' : 'Delete'),
           ),
         ],
       ),

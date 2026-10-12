@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum AppThemeType { blue, pink }
+enum AppThemeType { blue, pink, yellow }
 
 class AppThemeData {
   final AppThemeType type;
@@ -26,10 +26,7 @@ class AppThemeData {
       appBarGradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
-          Color(0xFF6DB3E0),
-          Color(0xFF81C3D7),
-        ],
+        colors: [Color(0xFF6DB3E0), Color(0xFF81C3D7)],
       ),
     );
   }
@@ -43,10 +40,21 @@ class AppThemeData {
       appBarGradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
-          Color(0xFFF48FB1),
-          Color(0xFFF8BBD0),
-        ],
+        colors: [Color(0xFFF48FB1), Color(0xFFF8BBD0)],
+      ),
+    );
+  }
+
+  static AppThemeData yellow() {
+    return AppThemeData(
+      type: AppThemeType.yellow,
+      primary: const Color(0xFFA86F00),
+      secondary: const Color(0xFFFFC83D),
+      background: const Color(0xFFFFF9E8),
+      appBarGradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFA86F00), Color(0xFFC9660A)],
       ),
     );
   }

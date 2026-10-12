@@ -43,6 +43,15 @@ class BabyNamesRepository {
     return entity != null ? _entityToModel(entity) : null;
   }
 
+  Future<Set<String>> getFavoriteIds() async {
+    final entities = await _database.babyNameDao.getFavoriteBabyNames();
+    return entities.map((e) => e.id).toSet();
+  }
+
+  Future<void> setFavorite(String id, bool isFavorite) {
+    return _database.babyNameDao.setFavorite(id, isFavorite);
+  }
+
   BabyName _entityToModel(BabyNameEntity entity) {
     return BabyName(
       id: entity.id,

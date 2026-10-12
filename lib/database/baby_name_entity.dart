@@ -2,7 +2,9 @@ import 'package:floor/floor.dart';
 
 @Entity(
   tableName: 'baby_names',
-  indices: [Index(value: ['name', 'gender', 'origin'], unique: true)],
+  indices: [
+    Index(value: ['name', 'gender'], unique: true),
+  ],
 )
 class BabyNameEntity {
   @primaryKey
@@ -22,6 +24,9 @@ class BabyNameEntity {
 
   final String gender; // 'male', 'female', 'neutral'
 
+  @ColumnInfo(name: 'is_favorite')
+  final bool isFavorite;
+
   BabyNameEntity({
     required this.id,
     required this.name,
@@ -30,5 +35,6 @@ class BabyNameEntity {
     required this.origin,
     required this.origin_en,
     required this.gender,
+    this.isFavorite = false,
   });
 }
